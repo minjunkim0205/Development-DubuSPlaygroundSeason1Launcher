@@ -3,7 +3,7 @@ const { DistributionAPI } = require('helios-core/common')
 const ConfigManager = require('./configmanager')
 
 // Distribution index for Dubu's Playground Server.
-exports.REMOTE_DISTRO_URL = 'https://helios-files.geekcorner.eu.org/distribution.json'
+exports.REMOTE_DISTRO_URL = 'http://minjunkim0205.iptime.org:9090/distribution.json'
 
 const api = new DistributionAPI(
     ConfigManager.getLauncherDirectory(),
