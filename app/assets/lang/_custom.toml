@@ -1,0 +1,20 @@
+# Custom Language File for Launcher Customizer
+
+[ejs.app]
+title = "Dubu Launcher"
+
+[ejs.landing]
+mediaGitHubURL = "https://github.com/minjunkim0205/Development-DubuSPlaygroundSeason1Launcher"
+mediaXURL = "#"
+mediaInstagramURL = "#"
+mediaYouTubeURL = "#"
+mediaDiscordURL = "https://discord.gg/W3tXusaP7Z"
+
+[ejs.settings]
+sourceGithubLink = "https://github.com/minjunkim0205/Development-DubuSPlaygroundSeason1Launcher"
+supportLink = "https://github.com/minjunkim0205/Development-DubuSPlaygroundSeason1Launcher/issues"
+
+[ejs.welcome]
+welcomeHeader = "WELCOME TO DUBU'S PLAYGROUND SERVER"
+welcomeDescription = "Dubu Launcher keeps everything ready for Dubu's Playground Server. It handles the required game files, Java setup, mods, and configuration so you can get into the server with less manual setup."
+welcomeDescCTA = "You are just a few clicks away from Dubu's Playground Server."
