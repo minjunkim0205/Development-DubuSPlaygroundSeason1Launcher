@@ -776,6 +776,8 @@ class ProcessBuilder {
 
                     // Location of native zip.
                     const to = path.join(this.libPath, artifact.path)
+                    const extractDir = this._resolveModernNativeExtractDir(lib, tempNativePath)
+                    fs.ensureDirSync(extractDir)
 
                     let zip = new AdmZip(to)
                     let zipEntries = zip.getEntries()
@@ -797,15 +799,11 @@ class ProcessBuilder {
                             }
                         })
 
-                        const extractName = fileName.includes('/') ? fileName.substring(fileName.lastIndexOf('/')) : fileName
+                        const extractName = path.basename(fileName)
 
                         // Extract the file.
-                        if(!shouldExclude){
-                            fs.writeFile(path.join(tempNativePath, extractName), zipEntries[i].getData(), (err) => {
-                                if(err){
-                                    logger.error('Error while extracting native library:', err)
-                                }
-                            })
+                        if(!shouldExclude && extractName){
+                            fs.writeFileSync(path.join(extractDir, extractName), zipEntries[i].getData())
                         }
 
                     }
@@ -822,6 +820,23 @@ class ProcessBuilder {
         }
 
         return libs
+    }
+
+    _resolveModernNativeExtractDir(lib, tempNativePath) {
+        const jvmArgs = this.vanillaManifest.arguments?.jvm ?? []
+        const usesSplitNativeDirs = jvmArgs.some(arg => {
+            return typeof arg === 'string' && arg.includes('${natives_directory}/')
+        })
+
+        if(!usesSplitNativeDirs) {
+            return tempNativePath
+        }
+
+        if(lib.name.startsWith('org.lwjgl:')) {
+            return path.join(tempNativePath, 'lwjgl')
+        }
+
+        return path.join(tempNativePath, 'java')
     }
 
     /**
