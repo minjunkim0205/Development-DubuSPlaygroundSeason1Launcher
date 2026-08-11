@@ -17,6 +17,7 @@ const RPC_TEXT = {
 }
 const RPC_CLIENT_ID = '1533684003297558528'
 const RPC_IMAGE_KEY = 'dubu_server_icon'
+const RPC_SMALL_IMAGE_KEY = 'mc_icon'
 
 function setActivity(activityToSet){
     return client.setActivity(activityToSet).catch(error => {
@@ -28,7 +29,7 @@ function buildActivity(genSettings = {}, servSettings = {}, details){
     const shortId = servSettings.shortId || RPC_TEXT.server
     const largeImageKey = servSettings.largeImageKey || RPC_IMAGE_KEY
     const largeImageText = servSettings.largeImageText || RPC_TEXT.server
-    const smallImageKey = genSettings.smallImageKey || RPC_IMAGE_KEY
+    const smallImageKey = genSettings.smallImageKey || RPC_SMALL_IMAGE_KEY
     const smallImageText = genSettings.smallImageText || RPC_TEXT.launcher
 
     return {
