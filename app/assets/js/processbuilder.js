@@ -401,8 +401,6 @@ class ProcessBuilder {
      */
     _constructJVMArguments113(mods, tempNativePath){
 
-        const argDiscovery = /\${*(.*)}/
-
         // JVM Arguments First
         let args = this.vanillaManifest.arguments.jvm
 
@@ -483,61 +481,7 @@ class ProcessBuilder {
                 }
 
             } else if(typeof args[i] === 'string'){
-                if(argDiscovery.test(args[i])){
-                    const identifier = args[i].match(argDiscovery)[1]
-                    let val = null
-                    switch(identifier){
-                        case 'auth_player_name':
-                            val = this.authUser.displayName.trim()
-                            break
-                        case 'version_name':
-                            //val = vanillaManifest.id
-                            val = this.server.rawServer.id
-                            break
-                        case 'game_directory':
-                            val = this.gameDir
-                            break
-                        case 'assets_root':
-                            val = path.join(this.commonDir, 'assets')
-                            break
-                        case 'assets_index_name':
-                            val = this.vanillaManifest.assets
-                            break
-                        case 'auth_uuid':
-                            val = this.authUser.uuid.trim()
-                            break
-                        case 'auth_access_token':
-                            val = this.authUser.accessToken
-                            break
-                        case 'user_type':
-                            val = this.authUser.type === 'microsoft' ? 'msa' : 'mojang'
-                            break
-                        case 'version_type':
-                            val = this.vanillaManifest.type
-                            break
-                        case 'resolution_width':
-                            val = ConfigManager.getGameWidth()
-                            break
-                        case 'resolution_height':
-                            val = ConfigManager.getGameHeight()
-                            break
-                        case 'natives_directory':
-                            val = args[i].replace(argDiscovery, tempNativePath)
-                            break
-                        case 'launcher_name':
-                            val = args[i].replace(argDiscovery, 'Dubu-Launcher')
-                            break
-                        case 'launcher_version':
-                            val = args[i].replace(argDiscovery, this.launcherVersion)
-                            break
-                        case 'classpath':
-                            val = this.classpathArg(mods, tempNativePath).join(ProcessBuilder.getClasspathSeparator())
-                            break
-                    }
-                    if(val != null){
-                        args[i] = val
-                    }
-                }
+                args[i] = this._resolveArgumentPlaceholders(args[i], mods, tempNativePath)
             }
         }
 
@@ -554,6 +498,51 @@ class ProcessBuilder {
         })
 
         return args
+    }
+
+    _resolveArgumentPlaceholders(arg, mods, tempNativePath) {
+        const resolved = arg.replace(/\$\{([^}]+)}/g, (match, identifier) => {
+            switch(identifier){
+                case 'auth_player_name':
+                    return this.authUser.displayName.trim()
+                case 'version_name':
+                    return this.server.rawServer.id
+                case 'game_directory':
+                    return this.gameDir
+                case 'assets_root':
+                    return path.join(this.commonDir, 'assets')
+                case 'assets_index_name':
+                    return this.vanillaManifest.assets
+                case 'auth_uuid':
+                    return this.authUser.uuid.trim()
+                case 'auth_access_token':
+                    return this.authUser.accessToken
+                case 'user_type':
+                    return this.authUser.type === 'microsoft' ? 'msa' : 'mojang'
+                case 'version_type':
+                    return this.vanillaManifest.type
+                case 'resolution_width':
+                    return ConfigManager.getGameWidth()
+                case 'resolution_height':
+                    return ConfigManager.getGameHeight()
+                case 'natives_directory':
+                    return tempNativePath
+                case 'launcher_name':
+                    return 'Dubu-Launcher'
+                case 'launcher_version':
+                    return this.launcherVersion
+                case 'classpath':
+                    return this.classpathArg(mods, tempNativePath).join(ProcessBuilder.getClasspathSeparator())
+                default:
+                    return match
+            }
+        })
+
+        if(this._usesSplitNativeDirs() && resolved.startsWith('-Djava.library.path=')) {
+            return `${resolved}${path.delimiter}${path.join(tempNativePath, 'lwjgl')}`
+        }
+
+        return resolved
     }
 
     /**
@@ -823,12 +812,7 @@ class ProcessBuilder {
     }
 
     _resolveModernNativeExtractDir(lib, tempNativePath) {
-        const jvmArgs = this.vanillaManifest.arguments?.jvm ?? []
-        const usesSplitNativeDirs = jvmArgs.some(arg => {
-            return typeof arg === 'string' && arg.includes('${natives_directory}/')
-        })
-
-        if(!usesSplitNativeDirs) {
+        if(!this._usesSplitNativeDirs()) {
             return tempNativePath
         }
 
@@ -837,6 +821,13 @@ class ProcessBuilder {
         }
 
         return path.join(tempNativePath, 'java')
+    }
+
+    _usesSplitNativeDirs() {
+        const jvmArgs = this.vanillaManifest.arguments?.jvm ?? []
+        return jvmArgs.some(arg => {
+            return typeof arg === 'string' && arg.includes('${natives_directory}/')
+        })
     }
 
     /**
