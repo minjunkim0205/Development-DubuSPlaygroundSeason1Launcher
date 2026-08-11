@@ -1,6 +1,6 @@
 ﻿appId: 'com.dubusplayground.launcher'
 productName: 'Dubu Launcher'
-artifactName: '${productName}-setup-${version}.${ext}'
+artifactName: 'Dubu-Launcher-setup-${version}.${ext}'
 
 copyright: 'Copyright (c) 2026 Dubu''s Playground'
 
@@ -33,7 +33,7 @@ mac:
       arch:
         - 'x64'
         - 'arm64'
-  artifactName: '${productName}-setup-${version}-${arch}.${ext}'
+  artifactName: 'Dubu-Launcher-setup-${version}-${arch}.${ext}'
   category: 'public.app-category.games'
 
 # Linux Configuration
