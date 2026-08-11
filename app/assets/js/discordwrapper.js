@@ -9,6 +9,7 @@ const Lang = require('./langloader')
 
 let client
 let activity
+let connected = false
 
 const RPC_TEXT = {
     launcher: 'Dubu Launcher',
@@ -17,26 +18,52 @@ const RPC_TEXT = {
 const RPC_CLIENT_ID = '1533684003297558528'
 const RPC_IMAGE_KEY = 'dubu_server_icon'
 
-exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.queryJS('discord.waiting')){
-    client = new Client({ transport: 'ipc' })
+function setActivity(activityToSet){
+    return client.setActivity(activityToSet).catch(error => {
+        logger.info('Unable to update Discord Rich Presence: ' + error.message, error)
+    })
+}
 
-    activity = {
-        details: initialDetails,
-        state: Lang.queryJS('discord.state', {shortId: RPC_TEXT.server}),
-        largeImageKey: RPC_IMAGE_KEY,
-        largeImageText: RPC_TEXT.server,
-        smallImageKey: RPC_IMAGE_KEY,
-        smallImageText: RPC_TEXT.launcher,
+function buildActivity(genSettings = {}, servSettings = {}, details){
+    const shortId = servSettings.shortId || RPC_TEXT.server
+    const largeImageKey = servSettings.largeImageKey || RPC_IMAGE_KEY
+    const largeImageText = servSettings.largeImageText || RPC_TEXT.server
+    const smallImageKey = genSettings.smallImageKey || RPC_IMAGE_KEY
+    const smallImageText = genSettings.smallImageText || RPC_TEXT.launcher
+
+    return {
+        details,
+        state: Lang.queryJS('discord.state', {shortId}),
+        largeImageKey,
+        largeImageText,
+        smallImageKey,
+        smallImageText,
         startTimestamp: new Date().getTime(),
         instance: false
     }
+}
+
+exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.queryJS('discord.waiting')){
+    const clientId = genSettings?.clientId || RPC_CLIENT_ID
+    activity = buildActivity(genSettings, servSettings, initialDetails)
+    logger.info(`Initializing Discord Rich Presence with client id ${clientId}.`)
+
+    if(client) {
+        if(connected) {
+            setActivity(activity)
+        }
+        return
+    }
+
+    client = new Client({ transport: 'ipc' })
 
     client.on('ready', () => {
+        connected = true
         logger.info('Discord RPC Connected')
-        client.setActivity(activity)
+        setActivity(activity)
     })
     
-    client.login({clientId: RPC_CLIENT_ID}).catch(error => {
+    client.login({clientId}).catch(error => {
         if(error.message.includes('ENOENT')) {
             logger.info('Unable to initialize Discord Rich Presence, no client detected.')
         } else {
@@ -48,7 +75,7 @@ exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.quer
 exports.updateDetails = function(details){
     if(!client || !activity) return
     activity.details = details
-    client.setActivity(activity)
+    setActivity(activity)
 }
 
 exports.shutdownRPC = function(){
@@ -57,4 +84,5 @@ exports.shutdownRPC = function(){
     client.destroy()
     client = null
     activity = null
+    connected = false
 }

@@ -132,7 +132,7 @@ welcomeDescCTA = "몇 번의 클릭만으로 서버에 접속할 수 있습니�
 continueButton = "계속"
 
 [js.discord]
-waiting = "Dubu Launcher 시작 중.."
+waiting = "접속 대기중"
 state = "{shortId}"
 
 [js.index]
@@ -212,9 +212,9 @@ checkConsoleForDetails = "자세한 내용은 콘솔(CTRL + Shift + i)을 확인
 checking = "뉴스 확인 중"
 
 [js.landing.discord]
-loading = "Dubu's Playground Server 준비 중.."
-joining = "Dubu's Playground Server 접속 중.."
-joined = "Dubu's Playground Server 플레이 중"
+loading = "접속중"
+joining = "로딩중"
+joined = "플레이중"
 
 [js.overlay]
 dismiss = "닫기"

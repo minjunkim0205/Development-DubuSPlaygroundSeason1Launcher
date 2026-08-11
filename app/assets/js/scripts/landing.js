@@ -592,7 +592,7 @@ async function dlAsync(login = true) {
             if(SERVER_JOINED_REGEX.test(data)){
                 DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joined'))
             } else if(GAME_JOINED_REGEX.test(data)){
-                DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joining'))
+                DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joined'))
             }
         }
 
@@ -615,14 +615,15 @@ async function dlAsync(login = true) {
             setLaunchDetails(Lang.queryJS('landing.dlAsync.doneEnjoyServer'))
 
             // Init Discord Hook
-            if(distro.rawDistribution.discord != null && serv.rawServer.discord != null){
-                DiscordWrapper.initRPC(distro.rawDistribution.discord, serv.rawServer.discord)
+            if(serv != null){
+                DiscordWrapper.initRPC(distro.rawDistribution.discord || {}, serv.rawServer.discord || {})
                 hasRPC = true
                 proc.on('close', (code, signal) => {
                     loggerLaunchSuite.info('Shutting down Discord Rich Presence..')
                     DiscordWrapper.shutdownRPC()
-                    hasRPC = false
                     proc = null
+                    DiscordWrapper.initRPC(distro.rawDistribution.discord || {}, serv.rawServer.discord || {})
+                    hasRPC = true
                 })
             }
 

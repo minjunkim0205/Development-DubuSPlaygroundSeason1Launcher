@@ -8,6 +8,7 @@ const { Type }      = require('helios-distribution-types')
 
 const AuthManager   = require('./assets/js/authmanager')
 const ConfigManager = require('./assets/js/configmanager')
+const UIBinderDiscordWrapper = require('./assets/js/discordwrapper')
 const { DistroAPI } = require('./assets/js/distromanager')
 
 let rscShouldLoad = false
@@ -67,6 +68,7 @@ async function showMainUI(data){
     await prepareSettings(true)
     updateSelectedServer(data.getServerById(ConfigManager.getSelectedServer()))
     refreshServerStatus()
+    initDiscordRPC(data)
     setTimeout(() => {
         document.getElementById('frameBar').style.backgroundColor = 'rgba(0, 0, 0, 0.5)'
         document.body.style.backgroundImage = `url('assets/images/backgrounds/${document.body.getAttribute('bkid')}.jpg')`
@@ -135,9 +137,22 @@ function showFatalStartupError(){
 function onDistroRefresh(data){
     updateSelectedServer(data.getServerById(ConfigManager.getSelectedServer()))
     refreshServerStatus()
+    initDiscordRPC(data)
     initNews()
     syncModConfigurations(data)
     ensureJavaSettings(data)
+}
+
+function initDiscordRPC(data){
+    try {
+        const serv = data.getServerById(ConfigManager.getSelectedServer())
+
+        if(serv != null){
+            UIBinderDiscordWrapper.initRPC(data.rawDistribution.discord || {}, serv.rawServer.discord || {})
+        }
+    } catch(err) {
+        console.error('Failed to initialize Discord Rich Presence.', err)
+    }
 }
 
 /**

@@ -133,7 +133,7 @@ continueButton = "CONTINUE"
 
 
 [js.discord]
-waiting = "Starting Dubu Launcher.."
+waiting = "Waiting to connect"
 state = "{shortId}"
 
 [js.index]
@@ -213,9 +213,9 @@ checkConsoleForDetails = "Please check the console (CTRL + Shift + i) for more d
 checking = "Checking for News"
 
 [js.landing.discord]
-loading = "Preparing Dubu's Playground Server.."
-joining = "Joining Dubu's Playground Server.."
-joined = "Playing on Dubu's Playground Server"
+loading = "Connecting"
+joining = "Loading"
+joined = "Playing"
 
 [js.overlay]
 dismiss = "Dismiss"
