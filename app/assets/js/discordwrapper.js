@@ -18,6 +18,28 @@ const RPC_TEXT = {
 const RPC_CLIENT_ID = '1533684003297558528'
 const RPC_IMAGE_KEY = 'dubu_server_icon'
 const RPC_SMALL_IMAGE_KEY = 'mc_icon'
+const MAX_RPC_BUTTONS = 2
+const RPC_BUTTONS = [
+    {
+        label: 'Join Discord',
+        url: 'https://discord.gg/W3tXusaP7Z'
+    }
+]
+
+function buildButtons(genSettings = {}, servSettings = {}){
+    const buttons = servSettings.buttons || genSettings.buttons || RPC_BUTTONS
+    if(!Array.isArray(buttons)) {
+        return undefined
+    }
+
+    return buttons
+        .filter(button => typeof button?.label === 'string' && typeof button?.url === 'string')
+        .slice(0, MAX_RPC_BUTTONS)
+        .map(button => ({
+            label: button.label,
+            url: button.url
+        }))
+}
 
 function setActivity(activityToSet){
     return client.setActivity(activityToSet).catch(error => {
@@ -31,6 +53,7 @@ function buildActivity(genSettings = {}, servSettings = {}, details){
     const largeImageText = servSettings.largeImageText || RPC_TEXT.server
     const smallImageKey = genSettings.smallImageKey || RPC_SMALL_IMAGE_KEY
     const smallImageText = genSettings.smallImageText || RPC_TEXT.launcher
+    const buttons = buildButtons(genSettings, servSettings)
 
     return {
         details,
@@ -39,6 +62,7 @@ function buildActivity(genSettings = {}, servSettings = {}, details){
         largeImageText,
         smallImageKey,
         smallImageText,
+        buttons,
         startTimestamp: new Date().getTime(),
         instance: false
     }
