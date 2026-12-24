@@ -1427,7 +1427,7 @@ document.getElementById('settingsAboutDevToolsButton').onclick = (e) => {
  * Debug Mode
  * 
  * Elements marked with 'debugControl' can only be changed while debug mode is
- * unlocked. Locking never changes the values of the settings themselves.
+ * unlocked, and those marked with 'debugHidden' are only visible while it is. Locking never changes the values of the settings themselves.
  */
 
 // SHA-256 of the debug mode password.
@@ -1453,6 +1453,9 @@ function refreshDebugMode(){
 
     for(const ele of settingsContainer.querySelectorAll('[debugControl]')){
         ele.inert = !unlocked
+    }
+    for(const ele of settingsContainer.querySelectorAll('[debugHidden]')){
+        ele.hidden = !unlocked
     }
     for(const ele of settingsContainer.querySelectorAll('[debugOnly]')){
         ele.title = unlocked ? '' : Lang.queryJS('settings.debugMode.lockedTooltip')

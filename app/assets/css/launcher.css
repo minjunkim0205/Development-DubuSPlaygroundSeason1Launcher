@@ -2258,6 +2258,10 @@ input:checked + .toggleSwitchSlider:before {
     cursor: not-allowed;
 }
 
+#settingsContainer [debugHidden][hidden] {
+    display: none;
+}
+
 /* Debug mode container. */
 #settingsDebugContainer {
     display: flex;
