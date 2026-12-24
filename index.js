@@ -26,6 +26,15 @@ function getConfiguredLanguage(){
     return 'ko_KR'
 }
 
+let updateNotificationTarget = null
+let updateListenersRegistered = false
+
+function sendUpdateNotification(type, data) {
+    if(updateNotificationTarget != null && !updateNotificationTarget.isDestroyed()){
+        updateNotificationTarget.send('autoUpdateNotification', type, data)
+    }
+}
+
 // Setup auto updater.
 function initAutoUpdater(event, data) {
 
@@ -43,21 +52,20 @@ function initAutoUpdater(event, data) {
     if(process.platform === 'darwin'){
         autoUpdater.autoDownload = false
     }
-    autoUpdater.on('update-available', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-available', info)
-    })
-    autoUpdater.on('update-downloaded', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-downloaded', info)
-    })
-    autoUpdater.on('update-not-available', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-not-available', info)
-    })
-    autoUpdater.on('checking-for-update', () => {
-        event.sender.send('autoUpdateNotification', 'checking-for-update')
-    })
-    autoUpdater.on('error', (err) => {
-        event.sender.send('autoUpdateNotification', 'realerror', err)
-    }) 
+
+    // The renderer initializes again after every reload (ex. language change).
+    // Always notify the latest renderer, but only register the listeners once.
+    updateNotificationTarget = event.sender
+    if(updateListenersRegistered){
+        return
+    }
+    updateListenersRegistered = true
+
+    autoUpdater.on('update-available', (info) => sendUpdateNotification('update-available', info))
+    autoUpdater.on('update-downloaded', (info) => sendUpdateNotification('update-downloaded', info))
+    autoUpdater.on('update-not-available', (info) => sendUpdateNotification('update-not-available', info))
+    autoUpdater.on('checking-for-update', () => sendUpdateNotification('checking-for-update'))
+    autoUpdater.on('error', (err) => sendUpdateNotification('realerror', err))
 }
 
 // Open channel to listen for update actions.

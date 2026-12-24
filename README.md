@@ -8,11 +8,11 @@ Dubu Launcher는 Dubu's Playground Server 전용 Minecraft Electron 런처입니
 
 - 앱 이름: `Dubu Launcher`
 - 패키지 이름: `dubu-launcher`
-- 현재 버전: `1.0.1`
+- 버전: `package.json`의 `version` 참고
 - 메인 프로세스 진입점: `index.js`
 - 기본 언어: `ko_KR`
 - 지원 언어 파일: `ko_KR.toml`, `en_US.toml`, `_custom.toml`
-- 배포 인덱스 URL: `https://helios-files.geekcorner.eu.org/distribution.json`
+- 배포 인덱스 URL: `http://minjunkim0205.iptime.org:9090/distribution.json`
 - 자동 업데이트 저장소: `minjunkim0205/Development-DubuSPlaygroundSeason1Launcher`
 - 빌드 도구: `electron-builder`
 - 대상 플랫폼: Windows NSIS, macOS DMG, Linux AppImage
@@ -92,6 +92,8 @@ ESLint 검사는 아래 명령으로 실행합니다.
 npm run lint
 ```
 
+JavaScript 파일의 줄바꿈은 CRLF로 통일되어 있으며, `.gitattributes`가 체크아웃 시 자동으로 맞춥니다.
+
 ## 자동 업데이트 설정
 
 자동 업데이트는 `electron-updater`를 사용합니다.
@@ -134,7 +136,7 @@ app/assets/js/distromanager.js
 현재 값:
 
 ```javascript
-exports.REMOTE_DISTRO_URL = 'https://helios-files.geekcorner.eu.org/distribution.json'
+exports.REMOTE_DISTRO_URL = 'http://minjunkim0205.iptime.org:9090/distribution.json'
 ```
 
 서버 구성이나 모드 구성을 바꾸려면 이 URL이 가리키는 `distribution.json`을 수정해야 합니다. 예시 형식은 `docs/sample_distribution.json`에 들어 있습니다.
@@ -175,7 +177,7 @@ exports.REMOTE_DISTRO_URL = 'https://helios-files.geekcorner.eu.org/distribution
 Dubu's Playground Server용 원격 배포 인덱스를 바라보도록 설정되어 있습니다.
 
 - `app/assets/js/distromanager.js`
-- URL: `https://helios-files.geekcorner.eu.org/distribution.json`
+- URL: `http://minjunkim0205.iptime.org:9090/distribution.json`
 
 이 파일이 런처의 실제 서버 목록, 모드 다운로드, 파일 검증 기준이 됩니다.
 
@@ -315,14 +317,14 @@ app/assets/js/scripts/settings.js
 npm run dist:win
 ```
 
-4. GitHub Releases에 앱 버전과 같은 태그를 만듭니다. 예: `v1.0.1`
+4. GitHub Releases에 앱 버전과 같은 태그를 만듭니다. 예: 버전이 `2.1.3`이면 `v2.1.3`
 5. `dist/`에 생성된 Windows 배포 파일을 릴리즈 첨부 파일로 업로드합니다.
 
 Windows 자동 업데이트에 필요한 주요 파일:
 
 ```text
-Dubu Launcher-setup-1.0.1.exe
-Dubu Launcher-setup-1.0.1.exe.blockmap
+Dubu-Launcher-setup-<버전>.exe
+Dubu-Launcher-setup-<버전>.exe.blockmap
 latest.yml
 ```
 
@@ -333,7 +335,6 @@ latest.yml
 ## 주의 사항
 
 - `node_modules/`, `dist/`, `logs/`는 Git에 포함하지 않도록 `.gitignore`에 등록되어 있습니다.
-- 이 폴더는 현재 Git 저장소로 인식되지 않았습니다. 변경 이력을 Git 기준으로 추적하려면 `.git` 폴더가 있는 저장소 루트에서 작업해야 합니다.
 - `docs/sample_distribution.json`은 예시 파일이며 실제 런처는 `distromanager.js`의 원격 URL을 사용합니다.
 - 배포 인덱스의 파일 크기, 해시, URL이 실제 파일과 다르면 런처의 파일 검증 또는 다운로드 단계에서 실패할 수 있습니다.
 - GitHub Releases에 Windows 설치용 `.exe`만 올리면 자동 업데이트가 정상 동작하지 않습니다. 최소한 `.exe`와 `latest.yml`은 같은 릴리즈에 있어야 합니다.

@@ -10,6 +10,9 @@ const Lang = require('./langloader')
 let client
 let activity
 let connected = false
+let reconnectTimer = null
+
+const RECONNECT_DELAY = 30000
 
 const RPC_TEXT = {
     launcher: 'Dubu Launcher',
@@ -42,6 +45,7 @@ function buildButtons(genSettings = {}, servSettings = {}){
 }
 
 function setActivity(activityToSet){
+    if(!client || !connected) return
     return client.setActivity(activityToSet).catch(error => {
         logger.info('Unable to update Discord Rich Presence: ' + error.message, error)
     })
@@ -68,46 +72,85 @@ function buildActivity(genSettings = {}, servSettings = {}, details){
     }
 }
 
-exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.queryJS('discord.waiting')){
-    const clientId = genSettings?.clientId || RPC_CLIENT_ID
-    activity = buildActivity(genSettings, servSettings, initialDetails)
-    logger.info(`Initializing Discord Rich Presence with client id ${clientId}.`)
+function destroyClient(target){
+    // Rejects if the transport never connected or is already closed.
+    target.destroy().catch(error => {
+        logger.debug('Discord RPC client was already closed: ' + error.message)
+    })
+}
 
-    if(client) {
-        if(connected) {
-            setActivity(activity)
-        }
-        return
-    }
+/**
+ * Discard a failed or disconnected client and try again later. This allows
+ * Discord to be started (or restarted) while the launcher is open.
+ */
+function handleConnectionLost(lostClient, clientId){
+    // Ignore clients which were shut down or already handled.
+    if(client !== lostClient) return
+    client = null
+    connected = false
+    destroyClient(lostClient)
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = null
+        connect(clientId)
+    }, RECONNECT_DELAY)
+}
 
-    client = new Client({ transport: 'ipc' })
+function connect(clientId){
+    const newClient = new Client({ transport: 'ipc' })
+    client = newClient
 
-    client.on('ready', () => {
+    newClient.on('ready', () => {
+        if(client !== newClient) return
         connected = true
         logger.info('Discord RPC Connected')
         setActivity(activity)
     })
-    
-    client.login({clientId}).catch(error => {
-        if(error.message.includes('ENOENT')) {
-            logger.info('Unable to initialize Discord Rich Presence, no client detected.')
-        } else {
-            logger.info('Unable to initialize Discord Rich Presence: ' + error.message, error)
+
+    newClient.on('disconnected', () => handleConnectionLost(newClient, clientId))
+
+    newClient.login({clientId}).catch(error => {
+        if(client === newClient) {
+            logger.info('Unable to initialize Discord Rich Presence, will retry: ' + error.message)
         }
+        handleConnectionLost(newClient, clientId)
     })
 }
 
+exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.queryJS('discord.waiting')){
+    const clientId = genSettings?.clientId || RPC_CLIENT_ID
+    activity = buildActivity(genSettings, servSettings, initialDetails)
+
+    if(client) {
+        setActivity(activity)
+        return
+    }
+
+    logger.info(`Initializing Discord Rich Presence with client id ${clientId}.`)
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+    connect(clientId)
+}
+
 exports.updateDetails = function(details){
-    if(!client || !activity) return
+    if(!activity) return
     activity.details = details
     setActivity(activity)
 }
 
 exports.shutdownRPC = function(){
-    if(!client) return
-    client.clearActivity()
-    client.destroy()
-    client = null
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
     activity = null
+    if(!client) return
+
+    const oldClient = client
+    const wasConnected = connected
+    client = null
     connected = false
+    if(wasConnected) {
+        oldClient.clearActivity().catch(error => {
+            logger.debug('Unable to clear Discord Rich Presence: ' + error.message)
+        })
+    }
+    destroyClient(oldClient)
 }

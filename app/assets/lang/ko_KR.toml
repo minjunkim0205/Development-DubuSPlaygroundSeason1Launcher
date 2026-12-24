@@ -205,6 +205,7 @@ errorDuringFileDownloadTitle = "파일 다운로드 중 오류"
 preparingToLaunch = "실행 준비 중.."
 launchingGame = "게임 실행 중.."
 launchWrapperNotDownloaded = "주요 파일인 LaunchWrapper가 올바르게 다운로드되지 않아 게임을 실행할 수 없습니다.<br><br>문제를 해결하려면 백신 프로그램을 잠시 끄고 다시 실행해 보세요."
+accountRequired = "게임을 실행하려면 먼저 계정에 로그인해야 합니다."
 doneEnjoyServer = "완료. 서버를 즐겨 주세요!"
 checkConsoleForDetails = "자세한 내용은 콘솔(CTRL + Shift + i)을 확인하세요."
 
