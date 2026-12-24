@@ -1424,6 +1424,80 @@ document.getElementById('settingsAboutDevToolsButton').onclick = (e) => {
 }
 
 /**
+ * Debug Mode
+ * 
+ * Elements marked with 'debugControl' can only be changed while debug mode is
+ * unlocked. Locking never changes the values of the settings themselves.
+ */
+
+// SHA-256 of the debug mode password.
+const DEBUG_PASSWORD_HASH = '9b0bebb1c5363d9c78bd2e54b27cfcaca2cb4808d6a5a2cbbcac503b0432e2fe'
+// Session storage survives a reload (ex. language change) but not a restart.
+const DEBUG_UNLOCKED_KEY = 'debugUnlocked'
+
+const settingsDebugForm     = document.getElementById('settingsDebugForm')
+const settingsDebugPassword = document.getElementById('settingsDebugPassword')
+const settingsDebugButton   = document.getElementById('settingsDebugButton')
+const settingsDebugStatus   = document.getElementById('settingsDebugStatus')
+
+function isDebugUnlocked(){
+    return sessionStorage.getItem(DEBUG_UNLOCKED_KEY) === 'true'
+}
+
+/**
+ * Update the UI to reflect whether debug mode is unlocked.
+ */
+function refreshDebugMode(){
+    const unlocked = isDebugUnlocked()
+    const settingsContainer = document.getElementById('settingsContainer')
+
+    for(const ele of settingsContainer.querySelectorAll('[debugControl]')){
+        ele.inert = !unlocked
+    }
+    for(const ele of settingsContainer.querySelectorAll('[debugOnly]')){
+        ele.title = unlocked ? '' : Lang.queryJS('settings.debugMode.lockedTooltip')
+    }
+
+    settingsDebugPassword.value = ''
+    settingsDebugPassword.style.display = unlocked ? 'none' : ''
+    settingsDebugButton.textContent = Lang.queryJS(unlocked ? 'settings.debugMode.lockButton' : 'settings.debugMode.unlockButton')
+    settingsDebugStatus.textContent = Lang.queryJS(unlocked ? 'settings.debugMode.unlocked' : 'settings.debugMode.locked')
+    settingsDebugStatus.toggleAttribute('unlocked', unlocked)
+    settingsDebugStatus.removeAttribute('error')
+}
+
+settingsDebugForm.onsubmit = (e) => {
+    e.preventDefault()
+    if(isDebugUnlocked()){
+        sessionStorage.removeItem(DEBUG_UNLOCKED_KEY)
+        refreshDebugMode()
+        return
+    }
+
+    const hash = require('crypto').createHash('sha256').update(settingsDebugPassword.value).digest('hex')
+    if(hash === DEBUG_PASSWORD_HASH){
+        sessionStorage.setItem(DEBUG_UNLOCKED_KEY, 'true')
+        refreshDebugMode()
+    } else {
+        settingsDebugPassword.value = ''
+        settingsDebugStatus.textContent = Lang.queryJS('settings.debugMode.wrongPassword')
+        settingsDebugStatus.setAttribute('error', '')
+    }
+}
+
+// Files dropped on the locked drop-in section would otherwise be opened by the window.
+for(const type of ['dragover', 'drop']){
+    document.getElementById('settingsDropinModsContainer').addEventListener(type, (e) => {
+        if(!isDebugUnlocked()){
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'none'
+        }
+    })
+}
+
+refreshDebugMode()
+
+/**
  * Return whether or not the provided version is a prerelease.
  * 
  * @param {string} version The semver version to test.

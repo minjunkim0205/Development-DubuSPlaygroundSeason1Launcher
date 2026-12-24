@@ -93,12 +93,12 @@
                     </label>
                 </div>
             </div>
-            <div class="settingsFieldContainer">
+            <div class="settingsFieldContainer" debugOnly>
                 <div class="settingsFieldLeft">
                     <span class="settingsFieldTitle"><%- lang('settings.autoConnectTitle') %></span>
                 </div>
                 <div class="settingsFieldRight">
-                    <label class="toggleSwitch">
+                    <label class="toggleSwitch" debugControl>
                         <input type="checkbox" cValue="AutoConnect">
                         <span class="toggleSwitchSlider"></span>
                     </label>
@@ -145,10 +145,10 @@
                         
                     </div>
                 </div>
-                <div id="settingsDropinModsContainer">
+                <div id="settingsDropinModsContainer" debugOnly>
                     <div class="settingsModsHeader"><%- lang('settings.dropinMods') %></div>
-                    <button id="settingsDropinFileSystemButton"><%- lang('settings.addMods') %> <span id="settingsDropinRefreshNote"><%- lang('settings.dropinRefreshNote') %></span></button>
-                    <div id="settingsDropinModsContent">
+                    <button id="settingsDropinFileSystemButton" debugControl><%- lang('settings.addMods') %> <span id="settingsDropinRefreshNote"><%- lang('settings.dropinRefreshNote') %></span></button>
+                    <div id="settingsDropinModsContent" debugControl>
                         
                     </div>
                 </div>
@@ -247,9 +247,9 @@
                 </div>
                 <div class="settingsFileSelDesc"><%- lang('settings.javaExecDesc') %> <strong id="settingsJavaReqDesc"><!-- Requires Java 8 x64. --></strong><br><%- lang('settings.javaPathDesc', {'pathSuffix': `bin${process.platform === 'win32' ? '\\javaw.exe' : '/java'}`}) %></div>
             </div>
-            <div id="settingsJVMOptsContainer">
+            <div id="settingsJVMOptsContainer" debugOnly>
                 <div id="settingsJVMOptsTitle"><%- lang('settings.jvmOptsTitle') %></div>
-                <div id="settingsJVMOptsContent">
+                <div id="settingsJVMOptsContent" debugControl>
                     <div class="settingsFileSelIcon">
                         <svg class="settingsFileSelSVG" x="0px" y="0px" viewBox="0 0 305.001 305.001">
                             <g>
@@ -274,13 +274,13 @@
                 <span class="settingsTabHeaderText"><%- lang('settings.launcherTabHeaderText') %></span>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.launcherTabHeaderDesc') %></span>
             </div>
-            <div class="settingsFieldContainer">
+            <div class="settingsFieldContainer" debugOnly>
                 <div class="settingsFieldLeft">
                     <span class="settingsFieldTitle"><%- lang('settings.allowPrereleaseTitle') %></span>
                     <span class="settingsFieldDesc"><%- lang('settings.allowPrereleaseDesc') %></span>
                 </div>
                 <div class="settingsFieldRight">
-                    <label class="toggleSwitch">
+                    <label class="toggleSwitch" debugControl>
                         <input type="checkbox" cValue="AllowPrerelease">
                         <span class="toggleSwitchSlider"></span>
                     </label>
@@ -362,6 +362,17 @@
                 <div class="settingsChangelogActions">
                     <a class="settingsChangelogButton settingsAboutButton" href="#"><%- lang('settings.viewReleaseNotes') %></a>
                 </div>
+            </div>
+            <div id="settingsDebugContainer">
+                <div class="settingsFieldLeft">
+                    <span class="settingsFieldTitle"><%- lang('settings.debugModeTitle') %></span>
+                    <span class="settingsFieldDesc"><%- lang('settings.debugModeDesc') %></span>
+                    <span id="settingsDebugStatus"></span>
+                </div>
+                <form id="settingsDebugForm">
+                    <input id="settingsDebugPassword" type="password" autocomplete="off" placeholder="<%- lang('settings.debugModePassword') %>">
+                    <button id="settingsDebugButton" type="submit"></button>
+                </form>
             </div>
         </div>
         <div id="settingsTabUpdate" class="settingsTab" style="display: none;">

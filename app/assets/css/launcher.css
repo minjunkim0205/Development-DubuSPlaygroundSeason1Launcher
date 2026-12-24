@@ -2247,6 +2247,76 @@ input:checked + .toggleSwitchSlider:before {
     color: rgba(124, 124, 124, 0.75);
 }
 
+/* Settings which are locked until debug mode is enabled. */
+#settingsContainer [debugControl] {
+    transition: opacity 0.25s ease;
+}
+#settingsContainer [debugControl][inert] {
+    opacity: 0.4;
+}
+#settingsContainer [debugOnly]:has([inert]) {
+    cursor: not-allowed;
+}
+
+/* Debug mode container. */
+#settingsDebugContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(126, 126, 126, 0.57);
+    border-radius: 3px;
+    width: 75%;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+#settingsDebugStatus {
+    font-size: 11px;
+    margin-top: 5px;
+    color: grey;
+}
+#settingsDebugStatus[unlocked] {
+    color: #23aa23;
+}
+#settingsDebugStatus[error] {
+    color: rgb(255, 27, 12);
+}
+#settingsDebugForm {
+    display: flex;
+    flex-shrink: 0;
+    margin-left: 15px;
+}
+#settingsDebugPassword {
+    width: 110px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: white;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(126, 126, 126, 0.57);
+    border-radius: 3px;
+    outline: none;
+}
+#settingsDebugPassword:focus {
+    border-color: rgba(126, 126, 126, 0.87);
+}
+#settingsDebugButton {
+    margin-left: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: white;
+    background: rgba(126, 126, 126, 0.57);
+    border: 0px;
+    border-radius: 3px;
+    cursor: pointer;
+    outline: none;
+}
+#settingsDebugButton:hover,
+#settingsDebugButton:focus {
+    text-shadow: 0px 0px 20px white;
+}
+
 /* Main changelog container. */
 .settingsChangelogContainer {
     display: flex;
