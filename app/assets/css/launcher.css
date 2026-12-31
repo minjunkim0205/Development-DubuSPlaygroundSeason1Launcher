@@ -1721,14 +1721,16 @@ input:checked + .toggleSwitchSlider:before {
 
 /* Mod elements sub-containers. */
 #settingsReqModsContainer,
-#settingsOptModsContainer,
+#settingsOptOnModsContainer,
+#settingsOptOffModsContainer,
 #settingsDropinModsContainer {
     padding-bottom: 25px;
 }
 
 /* Main content containers for mod elements. */
 #settingsReqModsContent,
-#settingsOptModsContent,
+#settingsOptOnModsContent,
+#settingsOptOffModsContent,
 #settingsDropinModsContent {
     font-size: 12px;
     background: rgba(0, 0, 0, 0.25);

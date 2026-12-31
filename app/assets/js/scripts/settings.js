@@ -735,7 +735,12 @@ async function resolveModsForUI(){
     const modStr = parseModulesForUI(distro.getServerById(serv).modules, false, servConf.mods)
 
     document.getElementById('settingsReqModsContent').innerHTML = modStr.reqMods
-    document.getElementById('settingsOptModsContent').innerHTML = modStr.optMods
+    document.getElementById('settingsOptOnModsContent').innerHTML = modStr.optOnMods
+    document.getElementById('settingsOptOffModsContent').innerHTML = modStr.optOffMods
+
+    // Hide optional sections which have no mods.
+    document.getElementById('settingsOptOnModsContainer').hidden = !modStr.optOnMods
+    document.getElementById('settingsOptOffModsContainer').hidden = !modStr.optOffMods
 }
 
 /**
@@ -748,7 +753,8 @@ async function resolveModsForUI(){
 function parseModulesForUI(mdls, submodules, servConf){
 
     let reqMods = ''
-    let optMods = ''
+    let optOnMods = ''
+    let optOffMods = ''
 
     for(const mdl of mdls){
 
@@ -780,7 +786,7 @@ function parseModulesForUI(mdls, submodules, servConf){
                 const conf = servConf[mdl.getVersionlessMavenIdentifier()]
                 const val = typeof conf === 'object' ? conf.value : conf
 
-                optMods += `<div id="${mdl.getVersionlessMavenIdentifier()}" class="settingsBaseMod settings${submodules ? 'Sub' : ''}Mod" ${val ? 'enabled' : ''}>
+                const optMod = `<div id="${mdl.getVersionlessMavenIdentifier()}" class="settingsBaseMod settings${submodules ? 'Sub' : ''}Mod" ${val ? 'enabled' : ''}>
                     <div class="settingsModContent">
                         <div class="settingsModMainWrapper">
                             <div class="settingsModStatus"></div>
@@ -799,13 +805,21 @@ function parseModulesForUI(mdls, submodules, servConf){
                     </div>` : ''}
                 </div>`
 
+                // Grouped by the default state from the distribution, not the user's current choice.
+                if(mdl.getRequired().def){
+                    optOnMods += optMod
+                } else {
+                    optOffMods += optMod
+                }
+
             }
         }
     }
 
     return {
         reqMods,
-        optMods
+        optOnMods,
+        optOffMods
     }
 
 }
